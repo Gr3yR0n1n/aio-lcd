@@ -84,6 +84,14 @@ MJPEG is simply JPEG frames concatenated back-to-back — no codec, no container
 At runtime the binary reads the next JPEG out of the file and sends it straight
 to USB. No decode, no encode. That's where the CPU saving comes from.
 
+To convert an MP4 manually (replace `1600x720` with your device resolution):
+
+```sh
+ffmpeg -i input.mp4 -vf 'scale=1600:720' -r 15 -q:v 3 -f mjpeg output.mjpeg
+```
+
+`deploy.sh` runs this automatically using the resolution reported by `--probe`.
+
 ## Protocol
 
 USB bulk transfers to VID:PID 87AD:70DB. Protocol reverse-engineered from
