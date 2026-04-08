@@ -7,10 +7,10 @@ Cuts CPU from ~25% (Python trcc) to ~1% (C + direct libusb).
 
 ## Requirements
 
-- Linux (Ubuntu 24.04+)
-- `libusb-1.0-dev`
-- `ffmpeg` (for baking the MJPEG; not needed at runtime)
-- USB device 87AD:70DB with udev permissions configured
+- Linux host (Ubuntu 24.04+ recommended)
+- `libusb-1.0-0-dev` (build), `libusb-1.0-0` (runtime)
+- `ffmpeg` on the remote host (for baking the MJPEG; not needed at runtime)
+- USB device 87AD:70DB (ChiZhu Tech GrandVision 360 AIO)
 
 ## Build
 
@@ -20,33 +20,42 @@ make
 
 ## Deploy
 
-From this directory on your local machine:
+Edit the configuration block at the top of `deploy.sh` to match your server:
+
+```sh
+REMOTE=myserver       # SSH host (hostname, alias, or user@host)
+REMOTE_USER=myuser    # non-root user on the remote host
+VIDEO_SRC=/usr/share/video/aio.mp4   # source video on the remote host
+VIDEO_OUT=/usr/share/video/aio.mjpeg # destination for the baked MJPEG
+FPS=15
+```
+
+Then run from your local machine:
 
 ```sh
 ./deploy.sh
 ```
 
 `deploy.sh` will:
-1. rsync source to `agrabah:/home/agrabah/trcc/`
-2. Build the binary on agrabah
-3. Probe device resolution (defaults to 1600×720 if device is busy)
-4. Bake `/usr/share/video/aio.mp4` → `/tmp/aio.mjpeg` via ffmpeg
-5. Write `sudo-install.sh` on agrabah
+1. rsync source to `$REMOTE:/home/$REMOTE_USER/aio-lcd/`
+2. Build the binary on the remote host
+3. Probe the device resolution (defaults to 1600×720 if device is busy)
+4. Bake the source video → `/tmp/aio.mjpeg` via ffmpeg (no sudo needed)
+5. Write `sudo-install.sh` on the remote host
 
-Then run on agrabah to complete the install:
+Then SSH into the remote host and run:
 
 ```sh
-sudo /home/agrabah/trcc/sudo-install.sh
+sudo /home/$REMOTE_USER/aio-lcd/sudo-install.sh
 ```
 
-`sudo-install.sh` stops the old service, moves the MJPEG into place, installs
-the binary to `/usr/local/bin/aio-lcd`, writes the updated service file, and
-restarts.
+This stops the old service, moves the MJPEG into place, installs the binary
+to `/usr/local/bin/aio-lcd`, writes the systemd service file, and restarts.
 
 **One-time setup for passwordless future deploys** (optional):
 
 ```sh
-echo "agrabah ALL=(root) NOPASSWD: /bin/systemctl, /usr/bin/install, /usr/bin/tee, /home/agrabah/trcc/aio-lcd" \
+echo "$REMOTE_USER ALL=(root) NOPASSWD: /bin/systemctl, /usr/bin/install, /usr/bin/tee" \
   | sudo tee /etc/sudoers.d/aio-lcd
 ```
 

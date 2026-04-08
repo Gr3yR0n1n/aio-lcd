@@ -2,6 +2,15 @@
 
 All notable changes to aio-lcd are documented here.
 
+## [0.1.2] - 2026-04-08
+
+### Changed
+- `deploy.sh`: hardcoded `agrabah` hostname and username replaced with
+  `REMOTE` and `REMOTE_USER` variables at the top of the script
+- `deploy.sh`: `REMOTE_DIR` now derived from `REMOTE_USER` automatically
+- `deploy.sh`: service renamed `trcc-aio.service` → `aio-lcd.service`
+- README: updated deploy section with configurable variable instructions
+
 ## [0.1.1] - 2026-04-08
 
 ### Fixed
