@@ -2,6 +2,24 @@
 
 All notable changes to aio-lcd are documented here.
 
+## [0.1.1] - 2026-04-08
+
+### Fixed
+- `deploy.sh`: `REMOTE_DIR=~/trcc` was expanding `~` to the local Mac home path;
+  changed to absolute `/home/agrabah/trcc`
+- `deploy.sh`: sudo steps require an interactive terminal — restructured so
+  non-sudo steps (build, MJPEG bake to `/tmp`) run automatically, and a
+  `sudo-install.sh` is generated on agrabah for the user to run manually
+
+### Changed
+- MJPEG is now baked to `/tmp/aio.mjpeg` first (no sudo needed), then moved
+  to `/usr/share/video/aio.mjpeg` by `sudo-install.sh`
+
+### Docs
+- README: added "Why MJPEG?" section explaining the pre-bake approach and CPU savings
+- README: updated deploy steps to reflect the `sudo-install.sh` workflow
+- README: added one-time sudoers setup snippet for passwordless future deploys
+
 ## [0.1.0] - 2026-04-08
 
 ### Added
