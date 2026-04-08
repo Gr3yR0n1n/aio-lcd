@@ -2,11 +2,6 @@
 
 All notable changes to aio-lcd are documented here.
 
-## [0.1.3] - 2026-04-08
-
-### Docs
-- README: added manual ffmpeg conversion command to "Why MJPEG?" section
-
 ## [0.1.2] - 2026-04-08
 
 ### Changed
